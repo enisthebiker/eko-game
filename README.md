@@ -1,5 +1,7 @@
 # EKO
 
+https://enisthebiker.github.io/eko-game/
+
 A retro arcade survival game where echoes chase your trail. Dodge, collect, and turn your past into a trap.
 
 **Leave your trail. Let your past chase you.**
