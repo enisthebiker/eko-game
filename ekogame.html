@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>EKO — İzini Kullan</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect x=%222%22 y=%222%22 width=%2260%22 height=%2260%22 rx=%2218%22 fill=%22%230b1424%22 stroke=%22%2356e4df%22 stroke-width=%222%22/%3E%3Cpath d=%22M32 9c-12.2 0-21 8.7-21 21v18c0 4 4 5.6 7 2.6l4.5-4.4 5.2 5c2.4 2.3 5.3 2.3 7.7 0l5.2-5 4.5 4.4c3 3 7 1.4 7-2.6V30c0-12.3-8-21-20.1-21Z%22 fill=%22%2356e4df%22/%3E%3Ccircle cx=%2225%22 cy=%2230%22 r=%222%22 fill=%22%230b1424%22/%3E%3Ccircle cx=%2239%22 cy=%2230%22 r=%222%22 fill=%22%230b1424%22/%3E%3Cpath d=%22M26 37c3 4 9 4 12 0%22 fill=%22none%22 stroke=%22%230b1424%22 stroke-width=%222.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #080d18;
+            --panel: #111b2b;
+            --line: #26364d;
+            --cyan: #56e4df;
+            --gold: #ffd166;
+            --purple: #bb86fc;
+            --green: #8be28b
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at 50% 0, #17243a 0, #080d18 58%);
+            color: #e8f1ff;
+            font: 15px system-ui, Segoe UI, sans-serif;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 18px
+        }
+
+        main {
+            width: min(980px, 100%)
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap
+        }
+
+        h1 {
+            font-size: clamp(26px, 4vw, 38px);
+            letter-spacing: 5px;
+            margin: 0;
+            color: var(--cyan)
+        }
+
+        .sub {
+            color: #91a6c3;
+            font-size: 13px
+        }
+
+        .hud {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .pill {
+            background: #111b2b;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 8px 12px;
+            color: #a9bdd8;
+            font-size: 13px
+        }
+
+        .pill b {
+            color: #fff;
+            margin-left: 5px
+        }
+
+        .gamebox {
+            position: relative;
+            border: 1px solid #31445f;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #080e19;
+            box-shadow: 0 20px 70px #0008
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            touch-action: none
+        }
+
+        .touch-stick {
+            display: none;
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            width: clamp(84px, 14vw, 112px);
+            aspect-ratio: 1;
+            border: 1px solid #9bece777;
+            border-radius: 50%;
+            background: #12243899;
+            box-shadow: inset 0 0 18px #56e4df22, 0 4px 18px #0007;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            opacity: .38;
+            transition: opacity .16s ease, background .16s ease, border-color .16s ease;
+            z-index: 2;
+        }
+
+        .touch-stick-knob {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 42%;
+            height: 42%;
+            border: 1px solid #b4fffa;
+            border-radius: 50%;
+            background: #56e4dfbb;
+            box-shadow: 0 0 18px #56e4df88;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: #050a13c9;
+            padding: 20px;
+            text-align: center
+        }
+
+        .card {
+            max-width: 440px;
+            background: #101a2a;
+            border: 1px solid #334762;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 12px 50px #0009
+        }
+
+        .card h2 {
+            margin: 0 0 8px;
+            color: var(--cyan);
+            letter-spacing: 2px
+        }
+
+        .card p {
+            color: #b1c2d9;
+            line-height: 1.55
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 9px;
+            background: var(--cyan);
+            color: #071219;
+            font-weight: 800;
+            padding: 11px 20px;
+            cursor: pointer
+        }
+
+        .btn.secondary {
+            background: #25364d;
+            color: #e7f1ff
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px
+        }
+
+        .help {
+            color: #8ea4c0;
+            font-size: 12px;
+            line-height: 1.6
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            color: #91a6c3;
+            font-size: 12px;
+            margin-top: 10px
+        }
+
+        .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px
+        }
+
+        #toast {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #101a2add;
+            border: 1px solid #425a79;
+            border-radius: 20px;
+            padding: 7px 14px;
+            color: #fff;
+            font-size: 13px;
+            opacity: 0;
+            transition: opacity .2s;
+            pointer-events: none
+        }
+
+        @media(max-width:600px) {
+            body {
+                padding: 8px
+            }
+
+            .pill {
+                padding: 6px 8px
+            }
+
+            .help {
+                width: 100%
+            }
+        }
+
+        @media(max-width:900px) and (orientation:landscape) and (max-height:600px) {
+            body {
+                display: block;
+                min-height: 100svh;
+                padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+            }
+
+            main {
+                width: 100%;
+                height: calc(100svh - max(4px, env(safe-area-inset-top)) - max(4px, env(safe-area-inset-bottom)) - 8px);
+                margin: 0 auto;
+                display: grid;
+                grid-template-rows: auto minmax(0, 1fr) auto;
+                gap: 6px;
+            }
+
+            header {
+                margin: 0;
+                gap: 8px;
+                flex-wrap: nowrap;
+            }
+
+            h1 {
+                font-size: 22px;
+                letter-spacing: 2px;
+            }
+
+            .sub,
+            .help,
+            .legend {
+                display: none;
+            }
+
+            .hud {
+                flex: 1;
+                justify-content: flex-end;
+                flex-wrap: nowrap;
+                gap: 4px;
+                min-width: 0;
+            }
+
+            .pill {
+                padding: 4px 6px;
+                border-radius: 7px;
+                font-size: 10px;
+                white-space: nowrap;
+            }
+
+            .gamebox {
+                width: min(100%, calc(214.2857svh - 240px));
+                aspect-ratio: 900 / 420;
+                height: auto;
+                justify-self: center;
+                align-self: center;
+            }
+
+            canvas {
+                width: 100%;
+                height: 100%;
+            }
+
+            .controls {
+                justify-content: center;
+                margin: 0;
+            }
+
+            .actions {
+                flex-wrap: nowrap;
+                justify-content: center;
+                gap: 5px;
+            }
+
+            .actions .btn {
+                padding: 7px 9px;
+                font-size: 10px;
+                white-space: nowrap;
+            }
+        }
+
+        @media(max-width:900px), (pointer:coarse) {
+            .touch-stick {
+                display: block;
+            }
+
+            .overlay.mobile-result {
+                position: fixed;
+                z-index: 10;
+                padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+            }
+
+            .overlay.mobile-result .card {
+                width: min(440px, 100%);
+                max-height: 100%;
+                overflow-y: auto;
+                padding: clamp(14px, 4vw, 22px);
+            }
+
+            .overlay.mobile-result .card h2 {
+                font-size: clamp(20px, 5vw, 28px);
+            }
+
+            .overlay.mobile-result .card p {
+                margin: 8px 0;
+                font-size: clamp(13px, 3.5vw, 16px);
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+    <main>
+        <header>
+            <div>
+                <h1>EKO</h1>
+                <div class="sub" data-i18n="subtitle">İzini bırak. Geçmişin peşine düşsün.</div>
+            </div>
+            <div class="hud">
+                <div class="pill"><span data-i18n="scoreLabel">SKOR</span> <b id="score">0</b></div>
+                <div class="pill"><span data-i18n="comboLabel">KOMBO</span> <b id="combo">x1</b></div>
+                <div class="pill"><span data-i18n="echoesLabel">EKO</span> <b id="echoCount">1</b></div>
+                <div class="pill"><span data-i18n="collisionsLabel">ÇARPIŞMA</span> <b id="collisionCount">0</b></div>
+                <div class="pill"><span data-i18n="tailLabel">KUYRUK</span> <b id="tailCount">0</b></div>
+                <div class="pill"><span data-i18n="timeLabel">SÜRE</span> <b id="time">—</b></div>
+                <div class="pill"><span data-i18n="bestLabel">REKOR</span> <b id="best">0</b></div>
+            </div>
+        </header>
+        <div class="gamebox">
+            <canvas id="game" width="900" height="420"></canvas>
+            <div class="touch-stick" id="touchStick" role="group" data-i18n-aria="joystickLabel" aria-label="Touch movement control">
+                <div class="touch-stick-knob" id="touchStickKnob"></div>
+            </div>
+            <div id="toast"></div>
+            <div class="overlay" id="overlay">
+                <div class="card">
+                    <h2 data-i18n="introTitle">İZİNİ KULLAN</h2>
+                    <p data-i18n="introDescription">Topla, kaç ve kendi geçmişini stratejiye dönüştür. Arkanda bıraktığın iz görünür; EKO’ların rotasını okuyup onları birbirine çarptırabilirsin.</p>
+                    <p><b data-i18n="controlsLabel">WASD / Ok tuşları:</b> <span data-i18n="moveLabel">hareket</span></p><button class="btn" id="start" data-i18n="startButton">BAŞLA</button>
+                </div>
+            </div>
+        </div>
+        <div class="controls">
+            <div class="help" data-i18n-html="helpText">Sarı: puan · Mavi: EKO yavaşlatma · Yeşil: kalkan · Mor: çift puan<br>Turuncu alan: risk bölgesi — daha çok puan, daha hızlı EKO. Alan zamanla daralır.</div>
+            <div class="actions"><button class="btn secondary" id="languageToggle" type="button">EN</button><button class="btn secondary" id="soundToggle" type="button">Ses Kapat</button><button class="btn secondary" id="daily" data-i18n="dailyButton">GÜNLÜK MÜCADELE</button><button class="btn secondary" id="restart" data-i18n="restartButton">YENİDEN BAŞLAT</button></div>
+        </div>
+        <div class="legend"><span><i class="dot" style="background:#56e4df"></i><span data-i18n="legendPlayer">Sen</span></span><span><i class="dot" style="background:#ff6b8a"></i><span data-i18n="legendEcho">EKO</span></span><span><i class="dot" style="background:#ffd166"></i><span data-i18n="legendTarget">İz / hedef</span></span><span><i class="dot" style="background:#56e4df"></i><span data-i18n="legendTail">Kuyruk ödülü</span></span><span><i class="dot" style="background:#ff9b54"></i><span data-i18n="legendRisk">Risk alanı</span></span></div>
+    </main>
+    <script>
+        (() => {
+            const c = document.getElementById('game'),
+                ctx = c.getContext('2d'),
+                W = c.width,
+                H = c.height;
+            const $ = id => document.getElementById(id);
+            const CELL = 20,
+                TAIL_SPACING = 18,
+                keys = {},
+                history = [],
+                echoes = [];
+            let running = false,
+                gameStartTime = 0,
+                raf = 0,
+                last = 0,
+                touchDirection = { x: 0, y: 0 },
+                joystickPointerId = null,
+                score = 0,
+                best = +(localStorage.ekoBest || 0),
+                combo = 0,
+                comboTimer = 0,
+                nextEchoScore = 50,
+                currentTime = 0,
+                collisionCount = 0,
+                pathDistance = 0,
+                tailLength = 0,
+                tailOrb = null,
+                tailOrbTimer = 0,
+                player = {
+                    x: W / 2,
+                    y: H / 2
+                },
+                target = {
+                    x: 160,
+                    y: 160
+                },
+                power = null,
+                powerTimer = 0,
+                shield = 0,
+                double = 0,
+                slow = 0,
+                arena = 0,
+                risk = {
+                    x: 570,
+                    y: 330,
+                    r: 72
+                },
+                dailyMode = false,
+                daySeed = 0,
+                dailyRemaining = 60,
+                spawnClock = 0,
+                trail = [],
+                particles = [],
+                rings = [],
+                scorePopups = [];
+            let audioContext = null,
+                soundEnabled = localStorage.getItem('ekoSound') !== 'off',
+                language = localStorage.getItem('ekoLanguage') === 'en' ? 'en' : 'tr',
+                overlayMode = 'intro';
+            $('best').textContent = best;
+            const rand = (a, b) => a + Math.random() * (b - a),
+                dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+            const translations = {
+                tr: {
+                    pageTitle: 'EKO — İzini Kullan', subtitle: 'İzini bırak. Geçmişin peşine düşsün.',
+                    scoreLabel: 'SKOR', comboLabel: 'KOMBO', echoesLabel: 'EKO', collisionsLabel: 'ÇARPIŞMA', timeLabel: 'SÜRE', bestLabel: 'REKOR',
+                    introTitle: 'İZİNİ KULLAN', introDescription: 'Topla, kaç ve kendi geçmişini stratejiye dönüştür. Arkanda bıraktığın iz görünür; EKO’ların rotasını okuyup onları birbirine çarptırabilirsin.',
+                    controlsLabel: 'WASD / Ok tuşları:', moveLabel: 'hareket', startButton: 'BAŞLA',
+                    helpText: 'Sarı: puan · Mavi: EKO yavaşlatma · Yeşil: kalkan · Mor: çift puan<br>Turkuaz nabız: 300 puandan sonra +25 ve kuyruk parçası<br>Turuncu alan: risk bölgesi — daha çok puan, daha hızlı EKO. Alan zamanla daralır.',
+                    muteSound: 'Ses Kapat', enableSound: 'Ses Aç', languageButton: 'ENG', languageButtonAria: 'İngilizceye geç',
+                    dailyButton: 'Günlük Mücadele', restartButton: 'Tekrar Başlat',
+                    legendPlayer: 'Sen', legendEcho: 'EKO', legendTarget: 'İz / hedef', legendTail: 'Kuyruk ödülü', legendRisk: 'Risk alanı',
+                    gameStarted: 'Geçmişin peşinde…', dailyStarted: 'Günlük meydan okuma başladı!',
+                    caughtTitle: 'YAKALANDIN', scoreText: 'Skorun:', bestText: 'Rekor:', dailyEnded: 'Günlük meydan okuma sona erdi.',
+                    gameOverTip: 'Bir sonraki turda izini daha iyi kullan.', retryButton: 'TEKRAR DENE',
+                    dailyCompleteTitle: 'MEYDAN OKUMA TAMAMLANDI!', dailySurvived: '60 saniyeyi tamamladın.',
+                    echoAwake: 'Yeni EKO uyandı! ({count})', comboToast: '{count} KOMBO! x{mult}',
+                    echoesSlowed: 'EKO’lar yavaşladı', shieldActive: 'Kalkan aktif', doublePoints: 'Çift puan!', shieldSaved: 'Kalkan seni kurtardı!',
+                    echoCollision: 'HAFIZA TUZAĞI! EKO’lar çarpıştı +25',
+                    tailLabel: 'KUYRUK', tailCollected: '+{points} puan · Kuyruğa bir parça eklendi!',
+                    tailLost: 'Kendi kuyruğuna değdin: bir parça koptu.', tailCut: 'EKO kuyruğuna çarptı: arkadaki kuyruk koptu!', joystickLabel: 'Dokunmatik yön kontrolü',
+                    slowStatus: 'YAVAŞLATMA', doubleStatus: 'ÇİFT PUAN', shieldStatus: 'KALKAN', secondsShort: 'sn',
+                    slowIcon: 'S', shieldIcon: 'K', doubleIcon: '2X'
+                },
+                en: {
+                    pageTitle: 'EKO — Follow Your Trail', subtitle: 'Leave your trail. Let the past chase you.',
+                    scoreLabel: 'SCORE', comboLabel: 'COMBO', echoesLabel: 'ECHOES', collisionsLabel: 'COLLISIONS', timeLabel: 'TIME', bestLabel: 'BEST',
+                    introTitle: 'USE YOUR TRAIL', introDescription: 'Collect, escape, and turn your past into a strategy. Your trail stays visible; read the echoes’ paths and make them collide with each other.',
+                    controlsLabel: 'WASD / Arrow keys:', moveLabel: 'move', startButton: 'START',
+                    helpText: 'Yellow: points · Blue: slow echoes · Green: shield · Purple: double points<br>Teal pulse: after 300 points, +25 and one tail segment<br>Orange area: risk zone — bonus points, faster echoes. The arena shrinks over time.',
+                    muteSound: 'MUTE SOUND', enableSound: 'ENABLE SOUND', languageButton: 'TUR',
+                    dailyButton: 'DAILY CHALLENGE', restartButton: 'RESTART',
+                    legendPlayer: 'You', legendEcho: 'ECHO', legendTarget: 'Trail / target', legendTail: 'Tail reward', legendRisk: 'Risk zone',
+                    gameStarted: 'Your past is on your trail…', dailyStarted: 'Daily challenge started!',
+                    caughtTitle: 'CAUGHT', scoreText: 'Score:', bestText: 'Best:', dailyEnded: 'Daily challenge ended.',
+                    gameOverTip: 'Use your trail more wisely next run.', retryButton: 'TRY AGAIN',
+                    dailyCompleteTitle: 'CHALLENGE COMPLETE!', dailySurvived: 'You survived 60 seconds.',
+                    echoAwake: 'A new echo awakened! ({count})', comboToast: '{count} COMBO! x{mult}',
+                    echoesSlowed: 'Echoes slowed', shieldActive: 'Shield active', doublePoints: 'Double points!', shieldSaved: 'The shield saved you!',
+                    echoCollision: 'MEMORY TRAP! ECHOES COLLIDED +25',
+                    tailLabel: 'TAIL', tailCollected: '+{points} points · Tail extended!',
+                    tailLost: 'You hit your tail: one segment lost.', tailCut: 'An echo hit your tail: the rear section broke off!', joystickLabel: 'Touch movement control',
+                    slowStatus: 'SLOW', doubleStatus: 'DOUBLE POINTS', shieldStatus: 'SHIELD', secondsShort: 's',
+                    slowIcon: 'S', shieldIcon: 'S', doubleIcon: '2X', languageButtonAria: 'Switch to Turkish'
+                }
+            };
+
+            function t(key, values = {}) {
+                const text = translations[language][key] || translations.tr[key] || key;
+                return text.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
+            }
+
+            function applyLanguage() {
+                document.documentElement.lang = language;
+                document.title = t('pageTitle');
+                document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+                document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+                document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+                updateSoundButton();
+                $('languageToggle').textContent = t('languageButton');
+                $('languageToggle').setAttribute('aria-label', t('languageButtonAria'));
+                if (toast.current) $('toast').textContent = t(toast.current.key, toast.current.values);
+                if (overlayMode === 'gameOver') renderGameOver();
+                if (overlayMode === 'dailyComplete') renderDailyComplete();
+            }
+
+            function toast(key, values = {}) {
+                const el = $('toast');
+                toast.current = { key, values };
+                el.textContent = t(key, values);
+                el.style.opacity = 1;
+                clearTimeout(toast.tm);
+                toast.tm = setTimeout(() => {
+                    el.style.opacity = 0;
+                    toast.current = null
+                }, 1300)
+            }
+
+            function updateSoundButton() {
+                const button = $('soundToggle');
+                button.textContent = t(soundEnabled ? 'muteSound' : 'enableSound');
+                button.setAttribute('aria-pressed', String(soundEnabled));
+                button.setAttribute('aria-label', button.textContent);
+            }
+
+            function prepareAudio() {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!soundEnabled || !AudioContextClass) return;
+                if (!audioContext) audioContext = new AudioContextClass();
+                if (audioContext.state === 'suspended') {
+                    const resumed = audioContext.resume();
+                    if (resumed && resumed.catch) resumed.catch(() => {});
+                }
+            }
+
+            function playSound(kind, subtype) {
+                if (!soundEnabled) return;
+                prepareAudio();
+                if (!audioContext || audioContext.state !== 'running') return;
+                let notes;
+                if (kind === 'collect') {
+                    notes = [[740, 0, .11, 'sine', .045], [1110, .055, .16, 'sine', .035]];
+                } else if (kind === 'tail') {
+                    notes = [[330, 0, .09, 'sine', .045], [440, .11, .15, 'triangle', .04], [660, .2, .2, 'sine', .035]];
+                } else if (kind === 'power') {
+                    const patterns = {
+                        slow: [[440, 0, .14, 'sine', .04], [330, .09, .2, 'sine', .035]],
+                        shield: [[520, 0, .12, 'sine', .04], [780, .08, .12, 'sine', .04], [1040, .16, .2, 'sine', .035]],
+                        double: [[440, 0, .12, 'triangle', .04], [660, .07, .12, 'triangle', .04], [880, .14, .2, 'triangle', .035]]
+                    };
+                    notes = patterns[subtype] || patterns.slow;
+                } else {
+                    notes = [[196, 0, .18, 'triangle', .075], [130, .065, .24, 'sawtooth', .055], [82, .09, .28, 'sine', .045]];
+                }
+                const now = audioContext.currentTime;
+                notes.forEach(([frequency, offset, duration, wave, volume]) => {
+                    const oscillator = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    const startAt = now + offset;
+                    oscillator.type = wave;
+                    oscillator.frequency.setValueAtTime(frequency, startAt);
+                    gain.gain.setValueAtTime(.0001, startAt);
+                    gain.gain.exponentialRampToValueAtTime(volume, startAt + .035);
+                    gain.gain.exponentialRampToValueAtTime(.0001, startAt + duration);
+                    oscillator.connect(gain);
+                    gain.connect(audioContext.destination);
+                    oscillator.start(startAt);
+                    oscillator.stop(startAt + duration + .01);
+                });
+            }
+
+            function reset() {
+                cancelAnimationFrame(raf);
+                score = 0;
+                dailyRemaining = 60;
+                $('time').textContent = '—';
+                combo = 0;
+                comboTimer = 0;
+                collisionCount = 0;
+                player = {
+                    x: W / 2,
+                    y: H / 2
+                };
+                history.length = 0;
+                pathDistance = 0;
+                tailLength = 0;
+                tailOrb = null;
+                tailOrbTimer = 0;
+                history.push({ x: player.x, y: player.y, distance: pathDistance, t: 0 });
+                echoes.length = 0;
+                particles.length = 0;
+                rings.length = 0;
+                scorePopups.length = 0;
+                echoes.push({
+                    delay: 2.2,
+                    color: '#ff6b8a',
+                    x: player.x,
+                    y: player.y,
+                    stun: 0,
+                    active: false
+                });
+                target = spawnPoint();
+                power = null;
+                powerTimer = 0;
+                shield = 0;
+                double = 0;
+                slow = 0;
+                nextEchoScore = 50;
+                arena = 0;
+                spawnClock = 0;
+                trail = [];
+                risk = {
+                    x: W * .72,
+                    y: H * .65,
+                    r: 72
+                };
+                $('score').textContent = 0;
+                $('combo').textContent = 'x1';
+                $('echoCount').textContent = 1;
+                $('collisionCount').textContent = 0;
+                $('tailCount').textContent = 0;
+            }
+
+            function emitBurst(x, y, colors, count = 14, radial = false, maxRadius = 30, withRing = true) {
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = rand(45, radial ? 175 : 130);
+                    const color = colors[i % colors.length];
+                    particles.push({
+                        x, y,
+                        vx: radial ? Math.cos(angle) * speed : rand(-130, 130),
+                        vy: radial ? Math.sin(angle) * speed : rand(-130, 130),
+                        life: rand(.35, .58),
+                        maxLife: .58,
+                        size: rand(1.5, 3),
+                        color
+                    });
+                }
+                if (withRing) colors.forEach((color, index) => rings.push({
+                    x, y, color, life: .42, maxLife: .42,
+                    maxRadius: maxRadius + index * 5
+                }));
+            }
+
+            function spawnPoint() {
+                const margin = Math.max(45, arena * 55 + 15);
+                let p;
+                do {
+                    p = {
+                        x: rand(margin, W - margin),
+                        y: rand(margin, H - margin)
+                    }
+                } while (dist(p, player) < 100);
+                return p
+            }
+
+            function start(daily = false) {
+                prepareAudio();
+                dailyMode = daily;
+                reset();
+                overlayMode = 'game';
+
+                gameStartTime = performance.now() / 1000;
+
+echoes.forEach(e => {
+    e.createdAt = gameStartTime;
+    e.readyAt = gameStartTime + e.delay;
+    e.pathDistance = null;
+});
+
+running = true;
+                $('overlay').classList.remove('mobile-result');
+                $('overlay').style.display = 'none';
+                last = performance.now();
+                raf = requestAnimationFrame(loop);
+                toast(daily ? 'dailyStarted' : 'gameStarted')
+            }
+
+            function renderGameOver() {
+                overlayMode = 'gameOver';
+                $('overlay').classList.add('mobile-result');
+                $('overlay').style.display = 'grid';
+                $('overlay').innerHTML = `<div class="card"><h2>${t('caughtTitle')}</h2><p>${t('scoreText')} <b>${score}</b><br>${t('bestText')} <b>${best}</b>${dailyMode ? `<br>${t('dailyEnded')}` : ''}</p><p>${t('gameOverTip')}</p><button class="btn" id="again">${t('retryButton')}</button></div>`;
+                $('again').onclick = () => start(dailyMode)
+            }
+
+            function renderDailyComplete() {
+                overlayMode = 'dailyComplete';
+                $('overlay').classList.add('mobile-result');
+                $('overlay').style.display = 'grid';
+                $('overlay').innerHTML = `<div class="card"><h2>${t('dailyCompleteTitle')}</h2><p>${t('dailySurvived')}<br>${t('scoreText')} <b>${score}</b><br>${t('bestText')} <b>${best}</b></p><button class="btn" id="again">${t('retryButton')}</button></div>`;
+                $('again').onclick = () => start(true)
+            }
+
+            function end() {
+                running = false;
+                cancelAnimationFrame(raf);
+                if (score > best) {
+                    best = score;
+                    localStorage.ekoBest = best;
+                    $('best').textContent = best
+                }
+                renderGameOver()
+            }
+
+            function finishDaily() {
+
+                running = false;
+                cancelAnimationFrame(raf);
+
+                if (score > best) {
+                    best = score;
+                    localStorage.ekoBest = best;
+                    $('best').textContent = best;
+                }
+
+                renderDailyComplete();
+            }
+
+            function addScore(n, scheduleEchoes = true) {
+                score += n;
+                $('score').textContent = score;
+                if (scheduleEchoes) checkEchoSchedule()
+            }
+
+            function checkEchoSchedule() {
+                const lags = [2.2, 4, 5.8];
+                while (score >= nextEchoScore) {
+                    if (echoes.length < 3) {
+                        const used = new Set(echoes.map(e => e.delay));
+                        const lag = lags.find(value => !used.has(value));
+                        if (lag !== undefined) {
+                            const echoPathDistance = Math.max(0, pathDistance - lag * 245);
+                            const routePoint = playerAtDistance(echoPathDistance) || player;
+                            echoes.push({
+                                delay: lag,
+                                color: echoes.length === 1 ? '#ff8b69' : '#c18cff',
+                                x: routePoint.x,
+                                y: routePoint.y,
+                                stun: 0,
+                                active: true,
+                                createdAt: currentTime,
+                                readyAt: currentTime,
+                                pathDistance: echoPathDistance
+                            });
+                            $('echoCount').textContent = echoes.length;
+                            toast('echoAwake', { count: echoes.length })
+                        }
+                    }
+                    nextEchoScore += 50
+                }
+            }
+
+            function collect() {
+                combo++;
+                comboTimer = 2.8;
+                const mult = combo >= 10 ? 5 : combo >= 6 ? 3 : combo >= 3 ? 2 : 1;
+                emitBurst(target.x, target.y, ['#ffd166'], 14, false, 24, false);
+                playSound('collect');
+                addScore(10 * mult * (double > 0 ? 2 : 1));
+                $('combo').textContent = 'x' + mult;
+                target = spawnPoint();
+                if (combo === 3 || combo === 6 || combo === 10) toast('comboToast', { count: combo, mult });
+            }
+
+            function spawnPower() {
+                const types = ['slow', 'shield', 'double'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                power = {
+                    ...spawnPoint(),
+                    type,
+                    life: 8
+                }
+            }
+
+            function playerAtDistance(distance) {
+                if (!history.length) return player;
+                if (distance <= history[0].distance) return history[0];
+                for (let i = 1; i < history.length; i++) {
+                    const previous = history[i - 1];
+                    const next = history[i];
+                    if (distance <= next.distance) {
+                        const segment = next.distance - previous.distance;
+                        const progress = segment > 0 ? (distance - previous.distance) / segment : 1;
+                        return {
+                            x: previous.x + (next.x - previous.x) * progress,
+                            y: previous.y + (next.y - previous.y) * progress
+                        };
+                    }
+                }
+                return history[history.length - 1]
+            }
+
+            function getTailPoints() {
+                const points = [];
+                for (let i = 0; i < tailLength; i++) {
+                    const point = playerAtDistance(pathDistance - (i + 1) * TAIL_SPACING);
+                    points.push({ x: point.x, y: point.y, index: i });
+                }
+                return points
+            }
+
+            function loop(now) {
+                if (!running) return;
+                let dt = Math.min(.035, (now - last) / 1000);
+                last = now;
+                update(dt, now / 1000);
+                draw();
+                raf = requestAnimationFrame(loop)
+            }
+
+            function update(dt, t) {
+                currentTime = t;
+                if (dailyMode) {
+
+                    dailyRemaining -= dt;
+
+                    $('time').textContent =
+                        Math.max(0, Math.ceil(dailyRemaining)) + t('secondsShort');
+
+                    if (dailyRemaining <= 0) {
+                        finishDaily();
+                        return;
+                    }
+
+                }
+                const previousPlayer = { x: player.x, y: player.y };
+                let dx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0) + touchDirection.x,
+                    dy = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0) + touchDirection.y;
+                if (dx || dy) {
+                    let l = Math.hypot(dx, dy);
+                    if (l > 1) {
+                        dx /= l;
+                        dy /= l;
+                    }
+                    player.x += dx * 245 * dt;
+                    player.y += dy * 245 * dt
+                }
+                player.x = Math.max(15, Math.min(W - 15, player.x));
+                player.y = Math.max(15, Math.min(H - 15, player.y));
+                const movedDistance = dist(previousPlayer, player);
+                if (movedDistance > .01) {
+                    pathDistance += movedDistance;
+                    history.push({ x: player.x, y: player.y, distance: pathDistance, t });
+                }
+                trail.push({
+                    x: player.x,
+                    y: player.y,
+                    t
+                });
+                while (trail.length && t - trail[0].t > 5) trail.shift();
+                particles.forEach(p => {
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vx *= Math.pow(.16, dt);
+                    p.vy *= Math.pow(.16, dt);
+                    p.life -= dt
+                });
+                particles = particles.filter(p => p.life > 0);
+                rings.forEach(r => r.life -= dt);
+                rings = rings.filter(r => r.life > 0);
+                scorePopups.forEach(p => {
+                    p.y -= 24 * dt;
+                    p.life -= dt
+                });
+                scorePopups = scorePopups.filter(p => p.life > 0);
+                echoes.forEach(e => {
+                    if (e.tailHitLock && e.tailHitPoint && dist(e, e.tailHitPoint) > 32) {
+                        e.tailHitLock = false;
+                        e.tailHitPoint = null
+                    }
+                    if (e.stun > 0) {
+                        e.stun = Math.max(0, e.stun - dt);
+                        return
+                    }
+                    if (!e.active && (t < e.readyAt || pathDistance < e.delay * 245)) return;
+                    if (!e.active) {
+                        e.active = true;
+                        e.activatedAt = t;
+                        e.pathDistance = Math.max(0, pathDistance - e.delay * 245)
+                    }
+                    const echoInRisk = Math.hypot(e.x - risk.x, e.y - risk.y) < risk.r;
+                    let playbackSpeed = slow > 0 ? .48 : 1;
+                    if (echoInRisk) playbackSpeed *= 2;
+                    e.pathDistance = Math.min(pathDistance, e.pathDistance + dt * 245 * playbackSpeed);
+                    const p = playerAtDistance(e.pathDistance);
+                    if (p) {
+                        e.x = p.x;
+                        e.y = p.y
+                    }
+                });
+                if (comboTimer > 0) {
+                    comboTimer -= dt;
+                    if (comboTimer <= 0) {
+                        combo = 0;
+                        $('combo').textContent = 'x1'
+                    }
+                }
+                if (shield > 0) shield -= dt;
+                if (double > 0) double -= dt;
+                if (slow > 0) slow -= dt;
+                if (power) {
+                    power.life -= dt;
+                    if (power.life <= 0) power = null
+                }
+                spawnClock += dt;
+                if (!power && spawnClock > 8) {
+                    spawnClock = 0;
+                    spawnPower()
+                }
+                arena = Math.min(1, Math.max(0, (score - 100) / 180));
+                risk.r = 72 - arena * 24;
+                risk.x = W * .72;
+                risk.y = H * .65;
+                if (score >= 300 && !tailOrb) {
+                    tailOrbTimer += dt;
+                    if (tailOrbTimer >= 12) {
+                        tailOrb = spawnPoint();
+                        tailOrbTimer = 0
+                    }
+                }
+                let inRisk = Math.hypot(player.x - risk.x, player.y - risk.y) < risk.r;
+                if (inRisk && Math.random() < dt * 1.5) {
+                    addScore(1);
+                    scorePopups.push({
+                        x: player.x + rand(-7, 7),
+                        y: player.y - 15,
+                        life: .8,
+                        maxLife: .8,
+                        text: '+1',
+                        color: '#ffd166'
+                    })
+                }
+                if (power && dist(player, power) < 22) {
+                    const powerColors = { slow: '#59bfff', shield: '#8be28b', double: '#bb86fc' };
+                    emitBurst(power.x, power.y, [powerColors[power.type]], 12, true, 28, false);
+                    playSound('power', power.type);
+                    if (power.type === 'slow') {
+                        slow = 5;
+                        toast('echoesSlowed')
+                    }
+                    if (power.type === 'shield') {
+                        shield = 8;
+                        toast('shieldActive')
+                    }
+                    if (power.type === 'double') {
+                        double = 8;
+                        toast('doublePoints')
+                    }
+                    power = null
+                }
+                if (dist(player, target) < 19) collect();
+                if (tailOrb && dist(player, tailOrb) < 22) {
+                    tailLength++;
+                    const points = 25 * (double > 0 ? 2 : 1);
+                    emitBurst(tailOrb.x, tailOrb.y, ['#56e4df'], 16, true, 30, false);
+                    playSound('tail');
+                    addScore(points);
+                    scorePopups.push({
+                        x: player.x,
+                        y: player.y - 18,
+                        life: .9,
+                        maxLife: .9,
+                        text: '+' + points,
+                        color: '#56e4df'
+                    });
+                    $('tailCount').textContent = tailLength;
+                    tailOrb = null;
+                    tailOrbTimer = 0;
+                    toast('tailCollected', { points })
+                }
+                let tailPoints = getTailPoints();
+                for (let i = 0; i < echoes.length; i++) {
+                    let e = echoes[i];
+                    if (e.stun > 0) continue;
+                    if (
+    e.active &&
+    dist(player, e) < 20
+) {
+                        if (shield > 0) {
+                            shield = 0;
+                            e.stun = 2;
+                            player.x = player.x + (player.x - e.x) * .8;
+                            toast('shieldSaved')
+                        } else {
+                            end();
+                            return
+                        }
+                    }
+                }
+                tailPoints = getTailPoints();
+                for (const e of echoes) {
+                    if (!e.active || e.stun > 0 || e.tailHitLock) continue;
+                    let hitSegment = null;
+                    let nearestDistance = 18;
+                    for (const segment of tailPoints) {
+                        const distance = dist(e, segment);
+                        if (distance < nearestDistance) {
+                            nearestDistance = distance;
+                            hitSegment = segment
+                        }
+                    }
+                    if (hitSegment) {
+                        tailLength = Math.min(tailLength, hitSegment.index);
+                        e.stun = Math.max(e.stun, .8);
+                        e.tailHitLock = true;
+                        e.tailHitPoint = { x: e.x, y: e.y };
+                        emitBurst(hitSegment.x, hitSegment.y, ['#56e4df', e.color], 18, true, 34);
+                        playSound('collision');
+                        $('tailCount').textContent = tailLength;
+                        toast('tailCut');
+                        tailPoints = getTailPoints()
+                    }
+                }
+                let echoCollision = false;
+                for (let i = 0; i < echoes.length; i++)
+                    for (let j = i + 1; j < echoes.length; j++) {
+                        let a = echoes[i],
+                            b = echoes[j];
+                        if (a.active && b.active && dist(a, b) < 17 && a.stun <= 0 && b.stun <= 0) {
+                            emitBurst((a.x + b.x) / 2, (a.y + b.y) / 2, [a.color, b.color], 24, true, 42);
+                            playSound('collision');
+                            echoes.splice(j, 1);
+                            echoes.splice(i, 1);
+                            addScore(25, false);
+                            collisionCount++;
+                            $('collisionCount').textContent = collisionCount;
+                            $('echoCount').textContent = echoes.length;
+                            toast('echoCollision');
+                            echoCollision = true;
+                            i = -1;
+                            break
+                        }
+                    }
+                if (echoCollision && echoes.length === 0) nextEchoScore = score + 50;
+                checkEchoSchedule();
+                if (arena > 0) {
+                    const margin = arena * 55;
+                    if (player.x < margin || player.x > W - margin || player.y < margin || player.y > H - margin) {
+                        if (shield > 0) {
+                            shield = 0;
+                            player.x = Math.max(margin + 8, Math.min(W - margin - 8, player.x));
+                            player.y = Math.max(margin + 8, Math.min(H - margin - 8, player.y))
+                        } else {
+                            end();
+                            return
+                        }
+                    }
+                }
+                const historyFloor = Math.max(0, pathDistance - Math.max(6000, tailLength * TAIL_SPACING + 50));
+                const minimumEchoDistance = echoes.length
+                    ? Math.min(...echoes.map(e => Number.isFinite(e.pathDistance) ? e.pathDistance : 0))
+                    : historyFloor;
+                const oldestNeededDistance = Math.min(historyFloor, minimumEchoDistance);
+                while (history.length > 2 && history[1].distance < oldestNeededDistance) history.shift();
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                ctx.fillStyle = '#080e19';
+                ctx.fillRect(0, 0, W, H);
+                ctx.strokeStyle = '#142238';
+                ctx.lineWidth = 1;
+                for (let x = 0; x < W; x += CELL) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, H);
+                    ctx.stroke()
+                }
+                for (let y = 0; y < H; y += CELL) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(W, y);
+                    ctx.stroke()
+                }
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(risk.x, risk.y, risk.r, 0, Math.PI * 2);
+                ctx.fillStyle = '#ff9b5414';
+                ctx.fill();
+                ctx.strokeStyle = '#ff9b5477';
+                ctx.setLineDash([5, 6]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+                if (arena > 0) {
+                    let m = arena * 55;
+                    ctx.strokeStyle = `rgba(255,107,138,${.18 + arena * .42})`;
+                    ctx.lineWidth = 2 + arena * 2;
+                    ctx.strokeRect(m, m, W - 2 * m, H - 2 * m)
+                }
+                // visible recent route
+                for (let i = 1; i < trail.length; i++) {
+                    let a = trail[i - 1],
+                        b = trail[i],
+                        alpha = (i / trail.length) * .35;
+                    ctx.strokeStyle = `rgba(86,228,223,${alpha})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke()
+                }
+                ctx.save();
+                ctx.translate(target.x, target.y);
+                ctx.rotate(performance.now() / 650);
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = '#ffd166';
+                ctx.fillStyle = '#ffd166';
+                ctx.beginPath();
+                ctx.moveTo(0, -10);
+                ctx.lineTo(8, 0);
+                ctx.lineTo(0, 10);
+                ctx.lineTo(-8, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+                getTailPoints().forEach(segment => {
+                    ctx.save();
+                    ctx.globalAlpha = 1;
+                    ctx.shadowBlur = 14;
+                    ctx.shadowColor = '#56e4df';
+                    ctx.fillStyle = '#56e4df';
+                    ctx.beginPath();
+                    ctx.arc(segment.x, segment.y, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore()
+                });
+                if (tailOrb) {
+                    const pulse = 11 + Math.sin(performance.now() / 120) * 3;
+                    ctx.save();
+                    ctx.shadowBlur = 24;
+                    ctx.shadowColor = '#56e4df';
+                    ctx.fillStyle = '#56e4df';
+                    ctx.beginPath();
+                    ctx.arc(tailOrb.x, tailOrb.y, pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#d8fffc';
+                    ctx.beginPath();
+                    ctx.arc(tailOrb.x, tailOrb.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore()
+                }
+                if (power) {
+                    let colors = {
+                        slow: '#59bfff',
+                        shield: '#8be28b',
+                        double: '#bb86fc'
+                    };
+                    ctx.save();
+                    ctx.shadowBlur = 18;
+                    ctx.shadowColor = colors[power.type];
+                    ctx.fillStyle = colors[power.type];
+                    ctx.beginPath();
+                    ctx.arc(power.x, power.y, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#07101b';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(power.type === 'slow' ? t('slowIcon') : power.type === 'shield' ? t('shieldIcon') : t('doubleIcon'), power.x, power.y + 4);
+                    ctx.restore()
+                }
+                echoes.forEach(e => {
+                    if (!e.active) return;
+
+                    ctx.save();
+                    ctx.globalAlpha = e.stun > 0 ? .25 : .85;
+                    ctx.shadowBlur = 18;
+                    ctx.shadowColor = e.color;
+                    ctx.fillStyle = e.color;
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore()
+                });
+                rings.forEach(r => {
+                    const progress = 1 - r.life / r.maxLife;
+                    ctx.save();
+                    ctx.globalAlpha = r.life / r.maxLife;
+                    ctx.strokeStyle = r.color;
+                    ctx.lineWidth = 3;
+                    ctx.shadowBlur = 14;
+                    ctx.shadowColor = r.color;
+                    ctx.beginPath();
+                    ctx.arc(r.x, r.y, 4 + progress * r.maxRadius, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore()
+                });
+                particles.forEach(p => {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore()
+                });
+                ctx.save();
+                ctx.shadowBlur = 22;
+                ctx.shadowColor = '#56e4df';
+                ctx.fillStyle = '#56e4df';
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                scorePopups.forEach(p => {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                    ctx.fillStyle = p.color || '#ffd166';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = p.color || '#ffd166';
+                    ctx.font = 'bold 14px system-ui';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(p.text || '+1', p.x, p.y);
+                    ctx.restore()
+                });
+                if (shield > 0) {
+                    ctx.strokeStyle = '#8be28b';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(player.x, player.y, 17, 0, Math.PI * 2);
+                    ctx.stroke()
+                }
+                if (slow > 0 || double > 0 || shield > 0) {
+                    ctx.fillStyle = '#d9e8ff';
+                    ctx.fillText([slow > 0 ? t('slowStatus') + ' ' + slow.toFixed(1) : '', double > 0 ? t('doubleStatus') + ' ' + double.toFixed(1) : '', shield > 0 ? t('shieldStatus') + ' ' + shield.toFixed(1) : ''].filter(Boolean).join('  ·  '), W - 230, 20)
+                }
+            }
+            window.addEventListener('keydown', e => {
+                if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+                keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = true;
+                if (!running && e.key === 'Enter') start()
+            });
+            window.addEventListener('keyup', e => {
+                keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false
+            });
+            const touchStick = $('touchStick'),
+                touchStickKnob = $('touchStickKnob');
+            function moveTouchStick(e) {
+                const rect = touchStick.getBoundingClientRect();
+                const maxTravel = rect.width * .34;
+                let x = e.clientX - (rect.left + rect.width / 2);
+                let y = e.clientY - (rect.top + rect.height / 2);
+                const length = Math.hypot(x, y);
+                if (length > maxTravel) {
+                    x *= maxTravel / length;
+                    y *= maxTravel / length;
+                }
+                touchDirection = { x: x / maxTravel, y: y / maxTravel };
+                if (Math.hypot(touchDirection.x, touchDirection.y) < .12) touchDirection = { x: 0, y: 0 };
+                touchStickKnob.style.left = `calc(50% + ${x}px)`;
+                touchStickKnob.style.top = `calc(50% + ${y}px)`;
+            }
+            function releaseTouchStick() {
+                joystickPointerId = null;
+                touchDirection = { x: 0, y: 0 };
+                touchStick.classList.remove('active');
+                touchStickKnob.style.left = '50%';
+                touchStickKnob.style.top = '50%';
+            }
+            touchStick.addEventListener('pointerdown', e => {
+                e.preventDefault();
+                joystickPointerId = e.pointerId;
+                touchStick.classList.add('active');
+                touchStick.setPointerCapture(e.pointerId);
+                moveTouchStick(e);
+            });
+            touchStick.addEventListener('pointermove', e => {
+                if (e.pointerId === joystickPointerId) moveTouchStick(e);
+            });
+            touchStick.addEventListener('pointerup', e => {
+                if (e.pointerId === joystickPointerId) releaseTouchStick();
+            });
+            touchStick.addEventListener('pointercancel', releaseTouchStick);
+            touchStick.addEventListener('lostpointercapture', releaseTouchStick);
+            $('start').onclick = () => start(false);
+            $('restart').onclick = () => start(false);
+            $('daily').onclick = () => start(true);
+            $('soundToggle').addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                localStorage.setItem('ekoSound', soundEnabled ? 'on' : 'off');
+                updateSoundButton();
+                if (soundEnabled) prepareAudio();
+            });
+            $('languageToggle').addEventListener('click', () => {
+                language = language === 'tr' ? 'en' : 'tr';
+                localStorage.setItem('ekoLanguage', language);
+                applyLanguage();
+            });
+            applyLanguage();
+            draw();
+        })();
+
+    </script>
+</body>
+
+</html>
