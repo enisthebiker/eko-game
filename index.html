@@ -471,7 +471,7 @@
                     tailLabel: 'KUYRUK', tailCollected: '+{points} puan · Kuyruğa bir parça eklendi!',
                     tailLost: 'Kendi kuyruğuna değdin: bir parça koptu.', tailCut: 'EKO kuyruğuna çarptı: arkadaki kuyruk koptu!', joystickLabel: 'Dokunmatik yön kontrolü',
                     slowStatus: 'YAVAŞLATMA', doubleStatus: 'ÇİFT PUAN', shieldStatus: 'KALKAN', secondsShort: 'sn',
-                    slowIcon: 'S', shieldIcon: 'K', doubleIcon: '2X'
+                    slowIcon: 'Y', shieldIcon: 'K', doubleIcon: '2X'
                 },
                 en: {
                     pageTitle: 'EKO — Follow Your Trail', subtitle: 'Leave your trail. Let the past chase you.',
@@ -492,7 +492,7 @@
                     tailLabel: 'TAIL', tailCollected: '+{points} points · Tail extended!',
                     tailLost: 'You hit your tail: one segment lost.', tailCut: 'An echo hit your tail: the rear section broke off!', joystickLabel: 'Touch movement control',
                     slowStatus: 'SLOW', doubleStatus: 'DOUBLE POINTS', shieldStatus: 'SHIELD', secondsShort: 's',
-                    slowIcon: 'S', shieldIcon: 'S', doubleIcon: '2X', languageButtonAria: 'Switch to Turkish'
+                    slowIcon: 'S', shieldIcon: 'sh', doubleIcon: '2X', languageButtonAria: 'Switch to Turkish'
                 }
             };
 
@@ -1163,7 +1163,18 @@ running = true;
                     ctx.shadowColor = colors[power.type];
                     ctx.fillStyle = colors[power.type];
                     ctx.beginPath();
-                    ctx.arc(power.x, power.y, 9, 0, Math.PI * 2);
+                    if (power.type === 'shield') {
+                        for (let i = 0; i < 5; i++) {
+                            const angle = -Math.PI / 2 + i * (Math.PI * 2 / 5);
+                            const x = power.x + Math.cos(angle) * 9;
+                            const y = power.y + Math.sin(angle) * 9;
+                            if (i === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.closePath();
+                    } else {
+                        ctx.arc(power.x, power.y, 9, 0, Math.PI * 2);
+                    }
                     ctx.fill();
                     ctx.fillStyle = '#07101b';
                     ctx.font = 'bold 11px sans-serif';
