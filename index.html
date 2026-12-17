@@ -430,6 +430,10 @@
                 double = 0,
                 slow = 0,
                 arena = 0,
+                arenaCycle = -1,
+                arenaClearedCycle = -1,
+                redPickupSpawnedCycle = -1,
+                redPickup = null,
                 risk = {
                     x: 570,
                     y: 330,
@@ -467,7 +471,7 @@
                     dailyCompleteTitle: 'MEYDAN OKUMA TAMAMLANDI!', dailySurvived: '60 saniyeyi tamamladın.',
                     echoAwake: 'Yeni EKO uyandı! ({count})', comboToast: '{count} KOMBO! x{mult}',
                     echoesSlowed: 'EKO’lar yavaşladı', shieldActive: 'Kalkan aktif', doublePoints: 'Çift puan!', shieldSaved: 'Kalkan seni kurtardı!',
-                    echoCollision: 'HAFIZA TUZAĞI! EKO’lar çarpıştı +25',
+                    echoCollision: 'HAFIZA TUZAĞI! EKO’lar çarpıştı +{points}',
                     tailLabel: 'KUYRUK', tailCollected: '+{points} puan · Kuyruğa bir parça eklendi!',
                     tailLost: 'Kendi kuyruğuna değdin: bir parça koptu.', tailCut: 'EKO kuyruğuna çarptı: arkadaki kuyruk koptu!', joystickLabel: 'Dokunmatik yön kontrolü',
                     slowStatus: 'YAVAŞLATMA', doubleStatus: 'ÇİFT PUAN', shieldStatus: 'KALKAN', secondsShort: 'sn',
@@ -488,7 +492,7 @@
                     dailyCompleteTitle: 'CHALLENGE COMPLETE!', dailySurvived: 'You survived 60 seconds.',
                     echoAwake: 'A new echo awakened! ({count})', comboToast: '{count} COMBO! x{mult}',
                     echoesSlowed: 'Echoes slowed', shieldActive: 'Shield active', doublePoints: 'Double points!', shieldSaved: 'The shield saved you!',
-                    echoCollision: 'MEMORY TRAP! ECHOES COLLIDED +25',
+                    echoCollision: 'MEMORY TRAP! ECHOES COLLIDED +{points}',
                     tailLabel: 'TAIL', tailCollected: '+{points} points · Tail extended!',
                     tailLost: 'You hit your tail: one segment lost.', tailCut: 'An echo hit your tail: the rear section broke off!', joystickLabel: 'Touch movement control',
                     slowStatus: 'SLOW', doubleStatus: 'DOUBLE POINTS', shieldStatus: 'SHIELD', secondsShort: 's',
@@ -560,6 +564,8 @@
                         double: [[440, 0, .12, 'triangle', .04], [660, .07, .12, 'triangle', .04], [880, .14, .2, 'triangle', .035]]
                     };
                     notes = patterns[subtype] || patterns.slow;
+                } else if (kind === 'arenaClear') {
+                    notes = [[392, 0, .12, 'triangle', .05], [587, .07, .14, 'sine', .045], [784, .15, .24, 'sine', .04]];
                 } else {
                     notes = [[196, 0, .18, 'triangle', .075], [130, .065, .24, 'sawtooth', .055], [82, .09, .28, 'sine', .045]];
                 }
@@ -618,6 +624,10 @@
                 slow = 0;
                 nextEchoScore = 50;
                 arena = 0;
+                arenaCycle = -1;
+                arenaClearedCycle = -1;
+                redPickupSpawnedCycle = -1;
+                redPickup = null;
                 spawnClock = 0;
                 trail = [];
                 risk = {
@@ -663,6 +673,17 @@
                     }
                 } while (dist(p, player) < 100);
                 return p
+            }
+
+            function refreshArena() {
+                const cycle = Math.floor(score / 1000);
+                const cycleScore = score - cycle * 1000;
+                if (cycle !== arenaCycle) {
+                    arenaCycle = cycle;
+                    arenaClearedCycle = -1;
+                    if (redPickup && redPickup.cycle !== cycle) redPickup = null;
+                }
+                arena = arenaClearedCycle === cycle ? 0 : Math.min(1, Math.max(0, (cycleScore - 100) / 200));
             }
 
             function start(daily = false) {
@@ -727,7 +748,9 @@ running = true;
 
                 renderDailyComplete();
             }
-
+function calculatePoints(basePoints) {
+    return basePoints * (double > 0 ? 2 : 1) + tailLength;
+}
             function addScore(n, scheduleEchoes = true) {
                 score += n;
                 $('score').textContent = score;
@@ -768,7 +791,7 @@ running = true;
                 const mult = combo >= 10 ? 5 : combo >= 6 ? 3 : combo >= 3 ? 2 : 1;
                 emitBurst(target.x, target.y, ['#ffd166'], 14, false, 24, false);
                 playSound('collect');
-                addScore(10 * mult * (double > 0 ? 2 : 1));
+                addScore(calculatePoints(10 * mult));
                 $('combo').textContent = 'x' + mult;
                 target = spawnPoint();
                 if (combo === 3 || combo === 6 || combo === 10) toast('comboToast', { count: combo, mult });
@@ -919,7 +942,7 @@ running = true;
                     spawnClock = 0;
                     spawnPower()
                 }
-                arena = Math.min(1, Math.max(0, (score - 100) / 180));
+                refreshArena();
                 risk.r = 72 - arena * 24;
                 risk.x = W * .72;
                 risk.y = H * .65;
@@ -932,16 +955,17 @@ running = true;
                 }
                 let inRisk = Math.hypot(player.x - risk.x, player.y - risk.y) < risk.r;
                 if (inRisk && Math.random() < dt * 1.5) {
-                    addScore(1);
-                    scorePopups.push({
-                        x: player.x + rand(-7, 7),
-                        y: player.y - 15,
-                        life: .8,
-                        maxLife: .8,
-                        text: '+1',
-                        color: '#ffd166'
-                    })
-                }
+    const points = calculatePoints(1);
+    addScore(points);
+    scorePopups.push({
+        x: player.x + rand(-7, 7),
+        y: player.y - 15,
+        life: .8,
+        maxLife: .8,
+        text: '+' + points,
+        color: '#ffd166'
+    })
+}
                 if (power && dist(player, power) < 22) {
                     const powerColors = { slow: '#59bfff', shield: '#8be28b', double: '#bb86fc' };
                     emitBurst(power.x, power.y, [powerColors[power.type]], 12, true, 28, false);
@@ -963,7 +987,7 @@ running = true;
                 if (dist(player, target) < 19) collect();
                 if (tailOrb && dist(player, tailOrb) < 22) {
                     tailLength++;
-                    const points = 25 * (double > 0 ? 2 : 1);
+                    const points = calculatePoints(25);
                     emitBurst(tailOrb.x, tailOrb.y, ['#56e4df'], 16, true, 30, false);
                     playSound('tail');
                     addScore(points);
@@ -1033,11 +1057,12 @@ running = true;
                             playSound('collision');
                             echoes.splice(j, 1);
                             echoes.splice(i, 1);
-                            addScore(25, false);
+                            const points = calculatePoints(25);
+addScore(points, false);
                             collisionCount++;
                             $('collisionCount').textContent = collisionCount;
                             $('echoCount').textContent = echoes.length;
-                            toast('echoCollision');
+                            toast('echoCollision', { points });
                             echoCollision = true;
                             i = -1;
                             break
@@ -1045,6 +1070,26 @@ running = true;
                     }
                 if (echoCollision && echoes.length === 0) nextEchoScore = score + 50;
                 checkEchoSchedule();
+                refreshArena();
+                if (redPickup) {
+    redPickup.life -= dt;
+    if (redPickup.life <= 0) {
+        redPickup = null;
+        redPickupSpawnedCycle = -1;
+    }
+}
+                const cycleScore = score - arenaCycle * 1000;
+                if (cycleScore >= 500 && redPickupSpawnedCycle !== arenaCycle) {
+                    redPickupSpawnedCycle = arenaCycle;
+                    redPickup = { ...spawnPoint(), life: 8, cycle: arenaCycle };
+                }
+                if (redPickup && dist(player, redPickup) < 22) {
+                    emitBurst(redPickup.x, redPickup.y, ['#ff4058', '#ff6b8a', '#ffdce2'], 26, true, 68);
+                    playSound('arenaClear');
+                    arenaClearedCycle = arenaCycle;
+                    arena = 0;
+                    redPickup = null;
+                }
                 if (arena > 0) {
                     const margin = arena * 55;
                     if (player.x < margin || player.x > W - margin || player.y < margin || player.y > H - margin) {
@@ -1181,6 +1226,22 @@ running = true;
                     ctx.textAlign = 'center';
                     ctx.fillText(power.type === 'slow' ? t('slowIcon') : power.type === 'shield' ? t('shieldIcon') : t('doubleIcon'), power.x, power.y + 4);
                     ctx.restore()
+                }
+                if (redPickup) {
+                    const pulse = 10 + Math.sin(performance.now() / 110) * 2;
+                    ctx.save();
+                    ctx.shadowBlur = 24;
+                    ctx.shadowColor = '#ff4058';
+                    ctx.fillStyle = '#ff4058';
+                    ctx.beginPath();
+                    ctx.arc(redPickup.x, redPickup.y, pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffe5e9';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(redPickup.x, redPickup.y, 5, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
                 }
                 echoes.forEach(e => {
                     if (!e.active) return;
